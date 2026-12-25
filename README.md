@@ -6,6 +6,7 @@
 Products, stock, checkout, and member accounts in one place.
 
 <p>
+  <a href="https://github.com/zhtyyx/ioe/actions/workflows/ci.yml"><img src="https://github.com/zhtyyx/ioe/actions/workflows/ci.yml/badge.svg?branch=main&amp;event=push" alt="Django tests" /></a>
   <a href="https://github.com/zhtyyx/ioe/stargazers"><img src="https://img.shields.io/github/stars/zhtyyx/ioe?style=flat-square&amp;logo=github&amp;color=2563eb" alt="GitHub stars" /></a>
   <a href="https://github.com/zhtyyx/ioe/forks"><img src="https://img.shields.io/github/forks/zhtyyx/ioe?style=flat-square&amp;logo=github&amp;color=2563eb" alt="GitHub forks" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-16a34a?style=flat-square" alt="License: MIT" /></a>
@@ -46,8 +47,8 @@ Screenshots were refreshed on 2026-10-08 with the current logo and local demo da
 
 | Area | What you can do |
 | --- | --- |
-| 📦 Products & stock | Maintain categories, barcodes, prices, variants, and images; record receipts, withdrawals, adjustments, and low-stock alerts. |
-| 🛒 Checkout | Scan or search for products, adjust quantities and prices, apply member discounts, and record payment methods and sale items. |
+| 📦 Products & stock | Import and export product CSVs, enter custom colors and sizes, and track receipts, withdrawals and adjustments. |
+| 🛒 Checkout | Scan items, apply discounts, take payment and return completed orders from the sales detail page. |
 | 👥 Members | Manage membership levels, recharges, balances, and points; review purchases and birthday reminders. |
 | 📊 Reports & stocktaking | Review sales trends, stock turnover, and member analysis; create stocktakes and reconcile counted quantities. |
 | ⚙️ Administration | Manage permissions, operation logs, and backups; switch between Chinese and English or light and dark themes. |
@@ -113,7 +114,7 @@ Deploy without downloading the source or building on your server. The public [GH
 docker pull ghcr.io/zhtyyx/ioe:latest
 ```
 
-For a first deployment, follow the [image deployment guide](README.docker_en.md) to download the Compose configuration and `.env` template, set your secret key and allowed hosts, start the services, and create an administrator. The database, uploads, and backups use separate persistent volumes and survive container recreation.
+For a first deployment, follow the [image deployment guide](README.docker_en.md) to download the Compose configuration and `.env` template, set your secret key and allowed hosts, start the services, and create an administrator. The database, uploads, and backups use separate persistent volumes and survive container recreation. For teams preferring managed serverless PostgreSQL over local SQLite, see [Managed PostgreSQL with Neon](README.docker_en.md#managed-postgresql-with-neon).
 
 [GitHub Actions](.github/workflows/publish-image.yml) runs tests, verifies deployment, and publishes `latest` after pushes to `main`. Pushing a `v*` version tag publishes a versioned image. To update an existing configured deployment, back up your data and run:
 
@@ -168,6 +169,8 @@ python manage.py test --settings=inventory.test_settings
 
 This configuration uses a separate temporary database and file directories. Tests cover checkout, member balances, stock movements, concurrent withdrawals, and backup restoration.
 
+The [Playwright suite](inventory/tests/README.md#playwright) runs against an isolated Django server in CI. For full returns, IOE restores stock, credits the balance portion and reverses points. Staff must refund cash and external payments separately.
+
 Application code lives in `inventory/`: `models/` defines data structures, `views/` and `services/` handle business logic, `templates/` and `static/` provide the interface, and `tests/` contains the test suite. Documentation screenshots live in `asset/`.
 
 Use [Issues](https://github.com/zhtyyx/ioe/issues) to report bugs or propose features. Pull requests should describe the trigger, expected behaviour, and validation. Include tests for business changes and screenshots for interface changes. Discuss the use case and scope before starting a large feature.
@@ -203,6 +206,8 @@ You can also support ongoing maintenance using the options below.
 ## 🤝 Acknowledgements
 
 Thanks to the [Linux DO community](https://linux.do/).
+
+This project is tested with BrowserStack.
 
 ## 📄 License
 

@@ -155,6 +155,10 @@ class SaleItemForm(forms.ModelForm):
             if cleaned_data.get('actual_price') is None:
                 cleaned_data['actual_price'] = product.price
                 
+            if cleaned_data['actual_price'] <= 0:
+                self.add_error('actual_price', '实际售价必须大于零')
+                return cleaned_data
+
             # 如果实际价格小于标准价格的一半，标记警告
             if cleaned_data.get('actual_price') < product.price * Decimal('0.5'):
                 self._warnings['low_price'] = f'警告：商品 "{product.name}" 的实际售价低于标准价格的50%，请确认是否正确。'
@@ -167,4 +171,9 @@ class SaleItemForm(forms.ModelForm):
     
     def get_warnings(self):
         """获取表单验证过程中的警告信息（不阻止提交但需要提示用户的信息）"""
-        return self._warnings 
+        return self._warnings
+
+
+class ReturnForm(forms.Form):
+    reason = forms.CharField(max_length=255, required=False)
+    confirm = forms.BooleanField()
